@@ -6,7 +6,7 @@ cd StratifyQML/StratifyLabs/UI
 
 qmake  
 
-make -j 
+make -j8
 
 sudo make install  
 ```
@@ -19,7 +19,7 @@ cd StratifyQML/StratifyLabs/UI
 
 /path/to/other/qmake  
 
-make -js  
+make -j8
 
 sudo make install  
 ```
