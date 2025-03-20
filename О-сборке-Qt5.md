@@ -53,10 +53,10 @@ chmod +x sysroot-relativelinks.py
 export USER=someUser
 export TARGET=192.168.1.65
 ssh-keygen
-ssh-copy-id &USER@&TARGET
-rsync -avz &USER@&TARGET:/lib sysroot 
-rsync -avz &USER@&TARGET:/usr/lib sysroot/usr 
-rsync -avz &USER@&TARGET:/usr/include sysroot/usr
+ssh-copy-id $USER@$TARGET
+rsync -avz $USER@$TARGET:/lib sysroot 
+rsync -avz $USER@$TARGET:/usr/lib sysroot/usr 
+rsync -avz $USER@$TARGET:/usr/include sysroot/usr
 ./sysroot-relativelinks.py sysroot
 ```
 
@@ -64,22 +64,23 @@ rsync -avz &USER@&TARGET:/usr/include sysroot/usr
 Добрались до конфигурирования
 ```bash
 export PREFIX=/usr/local/qt5_aarch
-export EXT_PREFIX=&PWD/qt5_aarch
-export HOST_PREFIX=&PWD/host_qt5_aarch
-export SYSROOT=&PWD/sysroot
+export EXT_PREFIX=$PWD/qt5_aarch
+export HOST_PREFIX=$PWD/host_qt5_aarch
+export SYSROOT=$PWD/sysroot
+export QT_FOLD=$PWD
 export 
 cd build
 ../qt-everywhere-src-5.15.16/configure -release \
 -opengl es2 \
 -xplatform linux-aarch64-gnu-g++ \
 -device-option CROSS_COMPILE=/usr/bin/aarch64-linux-gnu- \
--sysroot &SYSROOT \
+-sysroot $SYSROOT \
 -gcc-sysroot \
 -opensource \
 -confirm-license \
--prefix &PREFIX \
--extprefix &EXT_PREFIX 
--hostprefix &HOST_PREFIX \
+-prefix $PREFIX \
+-extprefix $EXT_PREFIX 
+-hostprefix $HOST_PREFIX \
 -pkg-config \
 -eglfs \
 -reduce-exports \
@@ -95,5 +96,18 @@ sudo make install
 ```
 
 ### Разворачивание
+Переносим все либы на целевою систему и настраиваем использование установленного Qt в качестве основного
+```bash
+cd $QT_FOLD
+rsync -avz qt5_aarch $USER@$TARGET:/usr/local
+ssh $USER@$TARGET
+echo /usr/local/qt5_aarch/lib | sudo tee /etc/ld.so.conf.d/qt5_aarch.conf
+sudo ldconfig 
+sudo su 
+echo ‘QML2_IMPORT_PATH=”/usr/local/qt5_aarch/qml”’ >> /etc/environment
+echo ‘QT_PLUGIN_PATH=”/usr/local/qt5_aarch/plugins”’ >> /etc/environment
+exit 
+exit
+```
 
 
